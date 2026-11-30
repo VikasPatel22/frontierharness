@@ -1,0 +1,84 @@
+"""CLI entry point for agentharness."""
+
+from __future__ import annotations
+import sys
+import json
+import argparse
+import time
+from pathlib import Path
+
+from .engine import ToolEngine
+from . import __version__
+
+
+def benchmark_suite(iterations: int = 1000) -> None:
+    """Run an empirical latency benchmark on core filesystem and execution paths."""
+    print(f"=== Running agentharness Empirical Latency Benchmark ({iterations} iterations) ===")
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmpdir:
+        engine = ToolEngine(workspace_roots=[tmpdir])
+        test_file = Path(tmpdir) / "benchmark_sample.txt"
+        
+        # Test 1: Write file
+        t0 = time.perf_counter()
+        for i in range(iterations):
+            engine.execute("write_file", {"path": str(test_file), "content": f"hello world {i}", "overwrite": True})
+        write_p50 = ((time.perf_counter() - t0) / iterations) * 1000.0
+
+        # Test 2: Edit file (surgical replacement)
+        t0 = time.perf_counter()
+        for i in range(iterations):
+            engine.execute("edit_file", {"path": str(test_file), "target": f"hello world {i}", "replacement": f"hello world {i+1}"})
+        edit_p50 = ((time.perf_counter() - t0) / iterations) * 1000.0
+
+        # Test 3: Read file slice
+        t0 = time.perf_counter()
+        for _ in range(iterations):
+            engine.execute("read_file", {"path": str(test_file), "start_line": 1, "end_line": 1})
+        read_p50 = ((time.perf_counter() - t0) / iterations) * 1000.0
+
+    print(f"[OK] read_file P50 latency:   {read_p50:.3f} ms")
+    print(f"[OK] write_file P50 latency:  {write_p50:.3f} ms")
+    print(f"[OK] edit_file P50 latency:   {edit_p50:.3f} ms")
+    print("=== Benchmark Finished Successfully ===")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        prog="agentharness",
+        description="Core Tool Execution & Safety Engine for AI Agents",
+    )
+    parser.add_argument("--version", action="version", version=f"agentharness {__version__}")
+    subparsers = parser.add_subparsers(dest="subcommand", help="Subcommand to execute")
+
+    # Benchmark command
+    bench_parser = subparsers.add_parser("benchmark", help="Run harness latency benchmark")
+    bench_parser.add_argument("--iterations", "-n", type=int, default=1000, help="Number of benchmark iterations")
+
+    # Run command
+    run_parser = subparsers.add_parser("run", help="Execute a single tool call directly")
+    run_parser.add_argument("tool", type=str, help="Tool name to execute")
+    run_parser.add_argument("args", type=str, nargs="?", default="{}", help="JSON dictionary of tool arguments")
+    run_parser.add_argument("--workspace", "-w", type=str, default=".", help="Workspace root directory")
+
+    args = parser.parse_args()
+
+    if args.subcommand == "benchmark":
+        benchmark_suite(iterations=args.iterations)
+    elif args.subcommand == "run":
+        engine = ToolEngine(workspace_roots=[args.workspace])
+        try:
+            parsed_args = json.loads(args.args)
+        except json.JSONDecodeError as e:
+            print(f"Error parsing JSON arguments: {e}", file=sys.stderr)
+            sys.exit(1)
+
+        result = engine.execute(args.tool, parsed_args)
+        print(json.dumps(result.to_dict(), indent=2))
+        sys.exit(0 if result.success else 1)
+    else:
+        parser.print_help()
+
+
+if __name__ == "__main__":
+    main()

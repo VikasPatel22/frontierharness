@@ -1,0 +1,70 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentharness"
+version = "0.1.0"
+description = "High-speed, zero-dependency core tool execution and safety engine for AI agents."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [
+    { name = "Vikas Patel", email = "VikasPatel22@users.noreply.github.com" }
+]
+maintainers = [
+    { name = "Vikas Patel", email = "VikasPatel22@users.noreply.github.com" }
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: System :: Systems Administration",
+    "Typing :: Typed",
+]
+keywords = [
+    "agent-harness",
+    "tool-use",
+    "tool-execution",
+    "agent-runtime",
+    "safe-filesystem",
+    "surgical-diff",
+    "context-protection",
+    "subprocess-supervisor",
+    "ai-agents",
+    "antigravity",
+    "llm-safety",
+]
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+governor = ["loopcircuit>=0.1.0"]
+grounding = ["groundanchor>=0.1.0"]
+all = ["loopcircuit>=0.1.0", "groundanchor>=0.1.0"]
+dev = [
+    "pytest>=7.0",
+    "pytest-cov>=4.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/VikasPatel22/agentharness"
+Repository = "https://github.com/VikasPatel22/agentharness"
+Author = "https://builtbyvikas.pages.dev"
+Issues = "https://github.com/VikasPatel22/agentharness/issues"
+
+[project.scripts]
+agentharness = "agentharness.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["agentharness*"]
+
+[tool.setuptools.package-data]
+agentharness = ["py.typed"]
