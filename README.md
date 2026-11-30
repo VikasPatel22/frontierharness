@@ -1,6 +1,6 @@
 # frontierharness
 
-[![PyPI Version](https://img.shields.io/badge/pypi-v0.1.1-blue.svg)](https://pypi.org/project/frontierharness/)
+[![PyPI Version](https://img.shields.io/badge/pypi-v0.1.2-blue.svg)](https://pypi.org/project/frontierharness/)
 [![Python](https://img.shields.io/badge/python-3.10%2B-brightgreen.svg)](https://python.org)
 [![License](https://img.shields.io/badge/license-MIT-purple.svg)](LICENSE)
 [![Dependencies](https://img.shields.io/badge/dependencies-zero-success.svg)](#)
@@ -195,6 +195,39 @@ python -m frontierharness skills list --path "D:/my-skills"
 
 # Install a new skill folder into machine storage
 python -m frontierharness skills install ./new-skill --target "D:/my-skills"
+```
+
+### 6. Zero-Hallucination System Prompt Synthesis
+
+Synthesize battle-tested, authoritative Markdown system prompts that instruct LLMs (Claude, GPT-4o, Gemini, local models) on exact tool schemas, surgical diffing laws, verification gates, and time-travel rollback:
+
+```python
+from frontierharness import ToolEngine, PromptBuilder
+
+engine = ToolEngine(workspace_roots=["./workspace"])
+builder = PromptBuilder(engine=engine)
+
+# 1. Master system prompt (Markdown string)
+system_prompt = builder.build(workspace_root="./workspace")
+
+# 2. Specialized subagent triad prompts
+explorer_prompt = builder.build(role="explorer")       # Read-only exploration
+implementer_prompt = builder.build(role="implementer") # Surgical diffing & edits
+verifier_prompt = builder.build(role="verifier")       # Quality gate & test runner
+
+# 3. Standard chat completion format
+system_message = builder.to_message(role="implementer")
+# {"role": "system", "content": "# System Prompt: Frontier AI Agent..."}
+```
+
+Or generate and export via the CLI:
+
+```bash
+# Output prompt to terminal
+python -m frontierharness prompt --role implementer
+
+# Save directly to a file
+python -m frontierharness prompt --role general --output ./SYSTEM_PROMPT.md
 ```
 
 ---

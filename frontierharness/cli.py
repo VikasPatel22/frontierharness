@@ -12,6 +12,7 @@ from .verifier import VerificationGate
 from .session import SessionManager
 from .checkpoint import CheckpointManager
 from .skills import SkillManager
+from .prompt import PromptBuilder
 from .interactive import ApprovalGate, DiffViewer, PlanRenderer
 from . import __version__
 
@@ -91,6 +92,12 @@ def main() -> None:
     inst_p.add_argument("source", type=str, help="Source directory containing SKILL.md")
     inst_p.add_argument("--target", "-t", type=str, default=None, help="Target storage directory (defaults to configured skills path)")
 
+    # Prompt command
+    prompt_parser = subparsers.add_parser("prompt", help="Generate zero-hallucination Markdown system prompt")
+    prompt_parser.add_argument("--role", "-r", type=str, default="general", choices=["general", "explorer", "implementer", "verifier"], help="Subagent role")
+    prompt_parser.add_argument("--workspace", "-w", type=str, default=None, help="Workspace root directory path")
+    prompt_parser.add_argument("--output", "-o", type=str, default=None, help="File path to save the system prompt")
+
     args = parser.parse_args()
 
     if args.subcommand == "benchmark":
@@ -163,6 +170,19 @@ def main() -> None:
                     print(f"  Scripts: {', '.join(s['scripts'])}")
                 print()
             sys.exit(0)
+    elif args.subcommand == "prompt":
+        engine = ToolEngine(workspace_roots=[args.workspace] if args.workspace else None)
+        sm = SkillManager()
+        builder = PromptBuilder(engine=engine, skill_manager=sm)
+        markdown = builder.build(role=args.role, workspace_root=args.workspace)
+        if args.output:
+            out_path = Path(args.output).resolve()
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            out_path.write_text(markdown, encoding="utf-8")
+            print(f"[OK] System prompt written to {out_path}")
+        else:
+            print(markdown)
+        sys.exit(0)
     else:
         parser.print_help()
 

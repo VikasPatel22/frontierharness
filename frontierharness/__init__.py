@@ -11,6 +11,7 @@ from .session import SessionManager, SessionEvent, TokenBudget
 from .verifier import VerificationGate, VerificationReport
 from .checkpoint import Checkpoint, CheckpointManager
 from .skills import Skill, SkillManager
+from .prompt import PromptBuilder
 from .orchestrator import AdaptiveOrchestrator, SubagentRole, PlanStep, ROLES
 from .interactive import DiffViewer, PlanRenderer, ApprovalGate
 from .types import (
@@ -36,7 +37,7 @@ from .exceptions import (
     CommandTimeoutError,
 )
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 __author__ = "FrontierHarness Core Team"
 __license__ = "MIT"
 
@@ -58,6 +59,7 @@ __all__ = [
     "CheckpointManager",
     "Skill",
     "SkillManager",
+    "PromptBuilder",
     "VerificationGate",
     "VerificationReport",
     # Interactive UI & Diff Gates
