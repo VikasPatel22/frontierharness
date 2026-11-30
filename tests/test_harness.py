@@ -4,11 +4,11 @@ import tempfile
 import time
 from pathlib import Path
 
-from agentharness.engine import ToolEngine
-from agentharness.filesystem import SafeFilesystem
-from agentharness.process import SubprocessManager
-from agentharness.context import strip_ansi, truncate_lines, truncate_bytes, format_observation
-from agentharness.exceptions import (
+from frontierharness.engine import ToolEngine
+from frontierharness.filesystem import SafeFilesystem
+from frontierharness.process import SubprocessManager
+from frontierharness.context import strip_ansi, truncate_lines, truncate_bytes, format_observation
+from frontierharness.exceptions import (
     PathTraversalError,
     TargetNotFoundError,
     AmbiguousTargetError,

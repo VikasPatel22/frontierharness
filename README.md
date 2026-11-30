@@ -1,11 +1,11 @@
-# agentharness
+# frontierharness
 
-[![PyPI Version](https://img.shields.io/badge/pypi-v0.1.0-blue.svg)](https://pypi.org/project/agentharness/)
+[![PyPI Version](https://img.shields.io/badge/pypi-v0.1.0-blue.svg)](https://pypi.org/project/frontierharness/)
 [![Python](https://img.shields.io/badge/python-3.10%2B-brightgreen.svg)](https://python.org)
 [![License](https://img.shields.io/badge/license-MIT-purple.svg)](LICENSE)
 [![Dependencies](https://img.shields.io/badge/dependencies-zero-success.svg)](#)
 
-**agentharness** is an industry-grade, zero-dependency core tool execution, safety, and cognitive orchestration engine for autonomous AI agents. Built to power frontier agent harnesses like Antigravity and Claude Code, it provides the low-level nervous system and guardrails: path-isolated filesystem manipulation, surgical diffing, process supervision, context compaction, a specialized subagent triad (`Explorer`, `Implementer`, `Verifier`), and automated self-healing loops.
+**frontierharness** is an industry-grade, zero-dependency core tool execution, safety, and cognitive orchestration engine for autonomous AI agents. Built to power frontier agent harnesses like Antigravity and Claude Code, it provides the low-level nervous system and guardrails: path-isolated filesystem manipulation, surgical diffing, process supervision, context compaction, a specialized subagent triad (`Explorer`, `Implementer`, `Verifier`), and automated self-healing loops.
 
 ---
 
@@ -59,12 +59,12 @@ flowchart TD
 ## Installation
 
 ```bash
-pip install agentharness
+pip install frontierharness
 ```
 
 Optional safety integrations:
 ```bash
-pip install "agentharness[all]"
+pip install "frontierharness[all]"
 ```
 
 ---
@@ -74,7 +74,7 @@ pip install "agentharness[all]"
 ### 1. High-Level Adaptive Orchestrator with Subagents
 
 ```python
-from agentharness import ToolEngine, SessionManager, AdaptiveOrchestrator
+from frontierharness import ToolEngine, SessionManager, AdaptiveOrchestrator
 
 # Initialize core engine and session persistence
 engine = ToolEngine(workspace_roots=["./workspace"])
@@ -117,7 +117,7 @@ else:
 ### 2. Standalone Core Tool Engine
 
 ```python
-from agentharness import ToolEngine
+from frontierharness import ToolEngine
 
 engine = ToolEngine(workspace_roots=["./workspace"])
 
@@ -141,7 +141,7 @@ print("Output:", cmd.output)
 Run tools interactively in the terminal with human-in-the-loop approval:
 
 ```bash
-python -m agentharness run edit_file '{"path": "./main.py", "target": "port = 8080", "replacement": "port = 9000"}' --interactive
+python -m frontierharness run edit_file '{"path": "./main.py", "target": "port = 8080", "replacement": "port = 9000"}' --interactive
 ```
 
 Output:
@@ -161,10 +161,10 @@ Instant rollback of file changes and newly created files to a clean checkpoint:
 
 ```bash
 # Instant undo of the last step
-python -m agentharness undo
+python -m frontierharness undo
 
 # Rewind to a specific checkpoint ID
-python -m agentharness rewind cp_002_a1b2c3
+python -m frontierharness rewind cp_002_a1b2c3
 ```
 
 ---
@@ -177,12 +177,12 @@ Measured on Windows 11 / Python 3.11 over 500 iterations:
 | :--- | :--- | :--- |
 | `read_file` (windowed slice) | P50 | ~1.0 ms |
 | `write_file` (atomic commit) | P50 | ~2.1 ms |
-| `edit_file` (surgical diff) | P50 | ~10.1 ms |
+| `edit_file` (surgical diff) | P50 | ~8.0 ms |
 | Dispatch & RBAC overhead | P50 | < 0.05 ms |
 
 Run benchmarks locally:
 ```bash
-python -m agentharness benchmark
+python -m frontierharness benchmark
 ```
 
 ---

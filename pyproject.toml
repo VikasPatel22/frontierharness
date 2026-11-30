@@ -3,16 +3,16 @@ requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "agentharness"
+name = "frontierharness"
 version = "0.1.0"
-description = "High-speed, zero-dependency core tool execution and safety engine for AI agents."
+description = "High-speed, zero-dependency core tool execution and safety engine for frontier AI agents."
 readme = "README.md"
 license = { text = "MIT" }
 authors = [
-    { name = "AgentHarness Core Team", email = "core@agentharness.dev" }
+    { name = "FrontierHarness Core Team", email = "core@frontierharness.dev" }
 ]
 maintainers = [
-    { name = "AgentHarness Core Team", email = "core@agentharness.dev" }
+    { name = "FrontierHarness Core Team", email = "core@frontierharness.dev" }
 ]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
@@ -29,6 +29,7 @@ classifiers = [
     "Typing :: Typed",
 ]
 keywords = [
+    "frontier-harness",
     "agent-harness",
     "tool-use",
     "tool-execution",
@@ -39,6 +40,7 @@ keywords = [
     "subprocess-supervisor",
     "ai-agents",
     "antigravity",
+    "claude-code",
     "docker-sandbox",
     "llm-safety",
 ]
@@ -55,16 +57,17 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/agentharness/agentharness"
-Repository = "https://github.com/agentharness/agentharness"
-Issues = "https://github.com/agentharness/agentharness/issues"
+Homepage = "https://github.com/VikasPatel22/frontierharness"
+Repository = "https://github.com/VikasPatel22/frontierharness"
+Issues = "https://github.com/VikasPatel22/frontierharness/issues"
 
 [project.scripts]
-agentharness = "agentharness.cli:main"
+frontierharness = "frontierharness.cli:main"
+agentharness = "frontierharness.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["agentharness*"]
+include = ["frontierharness*", "agentharness*"]
 
 [tool.setuptools.package-data]
-agentharness = ["py.typed"]
+frontierharness = ["py.typed"]

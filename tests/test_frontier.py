@@ -3,10 +3,10 @@ import tempfile
 import json
 from pathlib import Path
 
-from agentharness.engine import ToolEngine
-from agentharness.session import SessionManager, SessionEvent
-from agentharness.verifier import VerificationGate
-from agentharness.orchestrator import AdaptiveOrchestrator, ROLES
+from frontierharness.engine import ToolEngine
+from frontierharness.session import SessionManager, SessionEvent
+from frontierharness.verifier import VerificationGate
+from frontierharness.orchestrator import AdaptiveOrchestrator, ROLES
 
 
 class TestSessionManager(unittest.TestCase):

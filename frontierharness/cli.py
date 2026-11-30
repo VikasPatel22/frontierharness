@@ -17,7 +17,7 @@ from . import __version__
 
 def benchmark_suite(iterations: int = 500) -> None:
     """Run an empirical latency benchmark on core filesystem and execution paths."""
-    print(f"=== Running agentharness Empirical Latency Benchmark ({iterations} iterations) ===")
+    print(f"=== Running frontierharness Empirical Latency Benchmark ({iterations} iterations) ===")
     import tempfile
     with tempfile.TemporaryDirectory() as tmpdir:
         engine = ToolEngine(workspace_roots=[tmpdir])
@@ -49,10 +49,10 @@ def benchmark_suite(iterations: int = 500) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        prog="agentharness",
-        description="Core Tool Execution & Safety Engine for AI Agents",
+        prog="frontierharness",
+        description="Core Tool Execution & Safety Engine for Frontier AI Agents",
     )
-    parser.add_argument("--version", action="version", version=f"agentharness {__version__}")
+    parser.add_argument("--version", action="version", version=f"frontierharness {__version__}")
     subparsers = parser.add_subparsers(dest="subcommand", help="Subcommand to execute")
 
     # Benchmark command

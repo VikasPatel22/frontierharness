@@ -3,9 +3,9 @@ import unittest
 import tempfile
 from pathlib import Path
 
-from agentharness.interactive import DiffViewer, PlanRenderer, ApprovalGate
-from agentharness.engine import ToolEngine
-from agentharness.orchestrator import AdaptiveOrchestrator
+from frontierharness.interactive import DiffViewer, PlanRenderer, ApprovalGate
+from frontierharness.engine import ToolEngine
+from frontierharness.orchestrator import AdaptiveOrchestrator
 
 
 class TestDiffViewer(unittest.TestCase):
@@ -34,7 +34,7 @@ class TestDiffViewer(unittest.TestCase):
         DiffViewer.render_diff(diff_info, reason="refactor", out_stream=out)
         output = out.getvalue()
 
-        from agentharness.context import strip_ansi
+        from frontierharness.context import strip_ansi
         plain = strip_ansi(output)
         self.assertIn("Pending edit", plain)
         self.assertIn("sample.py", plain)

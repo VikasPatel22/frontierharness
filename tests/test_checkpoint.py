@@ -2,10 +2,10 @@ import unittest
 import tempfile
 from pathlib import Path
 
-from agentharness.checkpoint import CheckpointManager
-from agentharness.engine import ToolEngine
-from agentharness.session import SessionManager
-from agentharness.orchestrator import AdaptiveOrchestrator
+from frontierharness.checkpoint import CheckpointManager
+from frontierharness.engine import ToolEngine
+from frontierharness.session import SessionManager
+from frontierharness.orchestrator import AdaptiveOrchestrator
 
 
 class TestCheckpointManager(unittest.TestCase):

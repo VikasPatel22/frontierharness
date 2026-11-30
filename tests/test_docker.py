@@ -1,7 +1,7 @@
 import unittest
 from pathlib import Path
 
-from agentharness.process import DockerSandbox, SubprocessManager
+from frontierharness.process import DockerSandbox, SubprocessManager
 
 
 class TestDockerSandbox(unittest.TestCase):
