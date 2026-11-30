@@ -173,7 +173,6 @@ python -m agentharness benchmark
 
 ---
 
-## Author & License
+## License
 
-Authored by **Vikas Patel** ([builtbyvikas.pages.dev](https://builtbyvikas.pages.dev)).  
-Licensed under the MIT License.
+Licensed under the MIT License. Open-source runtime infrastructure for autonomous AI agents.

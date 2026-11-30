@@ -9,10 +9,10 @@ description = "High-speed, zero-dependency core tool execution and safety engine
 readme = "README.md"
 license = { text = "MIT" }
 authors = [
-    { name = "Vikas Patel", email = "VikasPatel22@users.noreply.github.com" }
+    { name = "AgentHarness Core Team", email = "core@agentharness.dev" }
 ]
 maintainers = [
-    { name = "Vikas Patel", email = "VikasPatel22@users.noreply.github.com" }
+    { name = "AgentHarness Core Team", email = "core@agentharness.dev" }
 ]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
@@ -39,6 +39,7 @@ keywords = [
     "subprocess-supervisor",
     "ai-agents",
     "antigravity",
+    "docker-sandbox",
     "llm-safety",
 ]
 requires-python = ">=3.10"
@@ -54,10 +55,9 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/VikasPatel22/agentharness"
-Repository = "https://github.com/VikasPatel22/agentharness"
-Author = "https://builtbyvikas.pages.dev"
-Issues = "https://github.com/VikasPatel22/agentharness/issues"
+Homepage = "https://github.com/agentharness/agentharness"
+Repository = "https://github.com/agentharness/agentharness"
+Issues = "https://github.com/agentharness/agentharness/issues"
 
 [project.scripts]
 agentharness = "agentharness.cli:main"

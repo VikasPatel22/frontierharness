@@ -1,13 +1,12 @@
 """
 agentharness: The high-speed, zero-dependency core tool execution & safety engine for AI agents.
-Authored by Vikas Patel.
 """
 
 from __future__ import annotations
 
 from .engine import ToolEngine
 from .filesystem import SafeFilesystem
-from .process import SubprocessManager
+from .process import SubprocessManager, DockerSandbox
 from .session import SessionManager, SessionEvent, TokenBudget
 from .verifier import VerificationGate, VerificationReport
 from .orchestrator import AdaptiveOrchestrator, SubagentRole, PlanStep, ROLES
@@ -36,7 +35,7 @@ from .exceptions import (
 )
 
 __version__ = "0.1.0"
-__author__ = "Vikas Patel"
+__author__ = "AgentHarness Core Team"
 __license__ = "MIT"
 
 __all__ = [
@@ -44,6 +43,7 @@ __all__ = [
     "ToolEngine",
     "SafeFilesystem",
     "SubprocessManager",
+    "DockerSandbox",
     # Frontier Cognitive & Orchestration
     "AdaptiveOrchestrator",
     "SubagentRole",
