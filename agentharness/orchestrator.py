@@ -9,6 +9,7 @@ from pathlib import Path
 from .engine import ToolEngine
 from .session import SessionManager
 from .verifier import VerificationGate, VerificationReport
+from .checkpoint import CheckpointManager
 from .types import ToolResult
 
 
@@ -67,11 +68,14 @@ class AdaptiveOrchestrator:
         engine: ToolEngine,
         session: Optional[SessionManager] = None,
         verifier: Optional[VerificationGate] = None,
+        checkpoint_manager: Optional[CheckpointManager] = None,
         max_recovery_attempts: int = 3,
     ):
         self.engine = engine
         self.session = session or SessionManager()
         self.verifier = verifier or VerificationGate(process_manager=engine.proc)
+        self.checkpoint_mgr = checkpoint_manager or CheckpointManager(session_id=self.session.session_id)
+        self.engine.checkpoint_manager = self.checkpoint_mgr
         self.max_recovery_attempts = max_recovery_attempts
         self.plan: List[PlanStep] = []
         self.current_step_index: int = 0
@@ -119,6 +123,12 @@ class AdaptiveOrchestrator:
             )
             self.session.append_event("role_violation", {"role": role, "tool": tool_name})
             return res
+
+        # Create pre-execution state checkpoint
+        self.checkpoint_mgr.create_checkpoint(
+            f"{role}_{tool_name}",
+            session_event_index=len(self.session.events),
+        )
 
         # Log tool call event
         self.session.append_event("tool_call", {"role": role, "name": tool_name, "args": args})
@@ -188,6 +198,32 @@ class AdaptiveOrchestrator:
             current_action=current_action,
             thought_summary=thought_summary,
         )
+
+    def undo(self) -> Dict[str, Any]:
+        """Rewind the workspace and session memory to the immediately preceding checkpoint."""
+        res = self.checkpoint_mgr.revert()
+        if res.get("success"):
+            idx = res.get("session_event_index", 0)
+            self.session.events = self.session.events[:idx]
+            self.session.append_event("session_undo", {
+                "checkpoint_id": res.get("checkpoint_id"),
+                "reverted_files": res.get("reverted_files"),
+                "deleted_files": res.get("deleted_files"),
+            })
+        return res
+
+    def rewind_to(self, checkpoint_id: str) -> Dict[str, Any]:
+        """Rewind the workspace and session memory to a designated checkpoint ID."""
+        res = self.checkpoint_mgr.revert(checkpoint_id=checkpoint_id)
+        if res.get("success"):
+            idx = res.get("session_event_index", 0)
+            self.session.events = self.session.events[:idx]
+            self.session.append_event("session_rewound", {
+                "checkpoint_id": res.get("checkpoint_id"),
+                "reverted_files": res.get("reverted_files"),
+                "deleted_files": res.get("deleted_files"),
+            })
+        return res
 
     def get_status(self) -> Dict[str, Any]:
         """Return the holistic runtime state of the orchestrator and session."""

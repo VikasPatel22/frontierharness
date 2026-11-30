@@ -51,12 +51,14 @@ class ToolEngine:
         enable_loop_governor: bool = False,
         enable_grounding: bool = False,
         approval_gate: Optional[Any] = None,
+        checkpoint_manager: Optional[Any] = None,
     ):
         roots = workspace_roots or [Path.cwd()]
         self.fs = SafeFilesystem(workspace_roots=roots)
         self.proc = SubprocessManager(default_cwd=default_cwd)
         self.metrics = ExecutionMetrics()
         self.approval_gate = approval_gate
+        self.checkpoint_manager = checkpoint_manager
         
         self._custom_tools: Dict[str, Callable[..., Any]] = {}
         self._tool_descriptions: Dict[str, str] = {}
@@ -120,6 +122,16 @@ class ToolEngine:
             "list_tasks",
             self._tool_list_tasks,
             "List all active and completed background tasks.",
+        )
+        self.register_tool(
+            "revert_checkpoint",
+            self._tool_revert_checkpoint,
+            "Rewind files to previous checkpoint.",
+        )
+        self.register_tool(
+            "list_checkpoints",
+            self._tool_list_checkpoints,
+            "List all available state checkpoints.",
         )
 
     def register_tool(
@@ -258,6 +270,12 @@ class ToolEngine:
         replacement: str,
         require_unique: bool = True,
     ) -> str:
+        if self.checkpoint_manager:
+            try:
+                self.checkpoint_manager.record_pre_mutation(path)
+            except Exception:
+                pass
+
         if self.approval_gate:
             try:
                 span = self.fs.read_file(path)
@@ -291,6 +309,12 @@ class ToolEngine:
         overwrite: bool = False,
         append: bool = False,
     ) -> str:
+        if self.checkpoint_manager:
+            try:
+                self.checkpoint_manager.record_pre_mutation(path)
+            except Exception:
+                pass
+
         if self.approval_gate:
             try:
                 p = Path(path)
@@ -368,3 +392,13 @@ class ToolEngine:
 
     def _tool_list_tasks(self) -> List[Dict[str, Any]]:
         return [t.to_dict() for t in self.proc.list_tasks()]
+
+    def _tool_revert_checkpoint(self, checkpoint_id: Optional[str] = None) -> Dict[str, Any]:
+        if not self.checkpoint_manager:
+            return {"success": False, "error": "No checkpoint manager configured."}
+        return self.checkpoint_manager.revert(checkpoint_id=checkpoint_id)
+
+    def _tool_list_checkpoints(self) -> List[Dict[str, Any]]:
+        if not self.checkpoint_manager:
+            return []
+        return self.checkpoint_manager.list_checkpoints()

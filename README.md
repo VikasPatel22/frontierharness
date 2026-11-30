@@ -49,8 +49,10 @@ flowchart TD
 4. **Self-Healing Verification Gate**: Automatically validates code syntax and executes automated test suites on modified files, injecting recovery steps if tests fail.
 5. **Interactive Diff Viewer & Approval Gate**: Displays color-coded terminal diffs (`+6 -1`) with line numbers and human confirmation prompts (`Accept this file edit? [y/n/a]`) before committing changes to disk.
 6. **Live Plan Checklist Renderer**: Visualizes task progress in the terminal (`L ✓`, `●`, `○`) matching frontier standards.
-7. **Session Persistence & Smart Compaction**: Incrementally records sessions to `.harness/sessions/<id>.jsonl` with automatic context compaction when approaching context limits.
-8. **Zero External Dependencies**: Built 100% on Python 3.10+ standard library. Optional hooks for `loopcircuit` and `groundanchor`.
+7. **Time-Travel Checkpoint & Rewind**: Automatically snapshots pre-mutation file states, allowing instant `undo` or rollback of both physical files and agent memory back to any checkpoint.
+8. **Docker Container Sandboxing**: Optional isolated container execution with network isolation (`--network none`) and memory/CPU limits.
+9. **Session Persistence & Smart Compaction**: Incrementally records sessions to `.harness/sessions/<id>.jsonl` with automatic context compaction when approaching context limits.
+10. **Zero External Dependencies**: Built 100% on Python 3.10+ standard library. Optional hooks for `loopcircuit` and `groundanchor`.
 
 ---
 
@@ -151,6 +153,18 @@ main.py  +1 -1
 Reason: Surgical string edit
 
 Accept this file edit? [y]es / [n]o / [a]lways allow:
+```
+
+### 4. Time-Travel Undo & Rewind
+
+Instant rollback of file changes and newly created files to a clean checkpoint:
+
+```bash
+# Instant undo of the last step
+python -m agentharness undo
+
+# Rewind to a specific checkpoint ID
+python -m agentharness rewind cp_002_a1b2c3
 ```
 
 ---

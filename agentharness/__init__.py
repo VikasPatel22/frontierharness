@@ -9,6 +9,7 @@ from .filesystem import SafeFilesystem
 from .process import SubprocessManager, DockerSandbox
 from .session import SessionManager, SessionEvent, TokenBudget
 from .verifier import VerificationGate, VerificationReport
+from .checkpoint import Checkpoint, CheckpointManager
 from .orchestrator import AdaptiveOrchestrator, SubagentRole, PlanStep, ROLES
 from .interactive import DiffViewer, PlanRenderer, ApprovalGate
 from .types import (
@@ -52,6 +53,8 @@ __all__ = [
     "SessionManager",
     "SessionEvent",
     "TokenBudget",
+    "Checkpoint",
+    "CheckpointManager",
     "VerificationGate",
     "VerificationReport",
     # Interactive UI & Diff Gates

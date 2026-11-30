@@ -10,6 +10,7 @@ from pathlib import Path
 from .engine import ToolEngine
 from .verifier import VerificationGate
 from .session import SessionManager
+from .checkpoint import CheckpointManager
 from .interactive import ApprovalGate, DiffViewer, PlanRenderer
 from . import __version__
 
@@ -69,6 +70,15 @@ def main() -> None:
     verify_parser = subparsers.add_parser("verify", help="Run verification check on a file")
     verify_parser.add_argument("path", type=str, help="File path to verify")
 
+    # Undo command
+    undo_parser = subparsers.add_parser("undo", help="Revert workspace to previous checkpoint")
+    undo_parser.add_argument("--workspace", "-w", type=str, default=".", help="Workspace root directory")
+
+    # Rewind command
+    rewind_parser = subparsers.add_parser("rewind", help="Rewind workspace to specific checkpoint")
+    rewind_parser.add_argument("checkpoint_id", type=str, help="Checkpoint ID to rewind to")
+    rewind_parser.add_argument("--workspace", "-w", type=str, default=".", help="Workspace root directory")
+
     args = parser.parse_args()
 
     if args.subcommand == "benchmark":
@@ -94,6 +104,32 @@ def main() -> None:
         result = engine.execute(args.tool, parsed_args)
         print(json.dumps(result.to_dict(), indent=2))
         sys.exit(0 if result.success else 1)
+    elif args.subcommand == "undo":
+        mgr = CheckpointManager(storage_dir=Path(args.workspace) / ".harness" / "checkpoints")
+        report = mgr.revert()
+        if report.get("success"):
+            print(f"[OK] Successfully reverted to checkpoint '{report.get('checkpoint_id')}' ({report.get('label')})")
+            for rf in report.get("reverted_files", []):
+                print(f"  Restored: {rf}")
+            for df in report.get("deleted_files", []):
+                print(f"  Deleted:  {df}")
+            sys.exit(0)
+        else:
+            print(f"[FAIL] {report.get('error')}", file=sys.stderr)
+            sys.exit(1)
+    elif args.subcommand == "rewind":
+        mgr = CheckpointManager(storage_dir=Path(args.workspace) / ".harness" / "checkpoints")
+        report = mgr.revert(checkpoint_id=args.checkpoint_id)
+        if report.get("success"):
+            print(f"[OK] Successfully rewound to '{report.get('checkpoint_id')}' ({report.get('label')})")
+            for rf in report.get("reverted_files", []):
+                print(f"  Restored: {rf}")
+            for df in report.get("deleted_files", []):
+                print(f"  Deleted:  {df}")
+            sys.exit(0)
+        else:
+            print(f"[FAIL] {report.get('error')}", file=sys.stderr)
+            sys.exit(1)
     else:
         parser.print_help()
 
