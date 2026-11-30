@@ -47,8 +47,10 @@ flowchart TD
 2. **Surgical Diff Engine**: Replaces exact character sequences rather than rewriting entire files, eliminating hallucinated line drifts.
 3. **Subagent Triad & Security RBAC**: Specialized subagent roles with enforced tool permissions (`Explorer` read-only, `Implementer` modifying, `Verifier` test-only).
 4. **Self-Healing Verification Gate**: Automatically validates code syntax and executes automated test suites on modified files, injecting recovery steps if tests fail.
-5. **Session Persistence & Smart Compaction**: Incrementally records sessions to `.harness/sessions/<id>.jsonl` with automatic context compaction when approaching context limits.
-6. **Zero External Dependencies**: Built 100% on Python 3.10+ standard library. Optional hooks for `loopcircuit` and `groundanchor`.
+5. **Interactive Diff Viewer & Approval Gate**: Displays color-coded terminal diffs (`+6 -1`) with line numbers and human confirmation prompts (`Accept this file edit? [y/n/a]`) before committing changes to disk.
+6. **Live Plan Checklist Renderer**: Visualizes task progress in the terminal (`L ✓`, `●`, `○`) matching frontier standards.
+7. **Session Persistence & Smart Compaction**: Incrementally records sessions to `.harness/sessions/<id>.jsonl` with automatic context compaction when approaching context limits.
+8. **Zero External Dependencies**: Built 100% on Python 3.10+ standard library. Optional hooks for `loopcircuit` and `groundanchor`.
 
 ---
 
@@ -130,6 +132,25 @@ cmd = engine.execute("run_command", {
     "timeout_seconds": 15.0,
 })
 print("Output:", cmd.output)
+```
+
+### 3. Interactive CLI with Live Diffs & Approval Prompts
+
+Run tools interactively in the terminal with human-in-the-loop approval:
+
+```bash
+python -m agentharness run edit_file '{"path": "./main.py", "target": "port = 8080", "replacement": "port = 9000"}' --interactive
+```
+
+Output:
+```text
+Pending edit
+main.py  +1 -1
+  41 - port = 8080
+  41 + port = 9000
+Reason: Surgical string edit
+
+Accept this file edit? [y]es / [n]o / [a]lways allow:
 ```
 
 ---

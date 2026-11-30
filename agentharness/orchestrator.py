@@ -176,6 +176,19 @@ class AdaptiveOrchestrator:
 
         return report
 
+    def render_plan(
+        self,
+        current_action: str = "In progress",
+        thought_summary: Optional[str] = None,
+    ) -> str:
+        """Render the live task checklist to standard output or return as formatted string."""
+        from .interactive import PlanRenderer
+        return PlanRenderer.render(
+            steps=[p.to_dict() for p in self.plan],
+            current_action=current_action,
+            thought_summary=thought_summary,
+        )
+
     def get_status(self) -> Dict[str, Any]:
         """Return the holistic runtime state of the orchestrator and session."""
         return {

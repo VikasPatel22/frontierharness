@@ -11,6 +11,7 @@ from .process import SubprocessManager
 from .session import SessionManager, SessionEvent, TokenBudget
 from .verifier import VerificationGate, VerificationReport
 from .orchestrator import AdaptiveOrchestrator, SubagentRole, PlanStep, ROLES
+from .interactive import DiffViewer, PlanRenderer, ApprovalGate
 from .types import (
     ToolCall,
     ToolResult,
@@ -53,6 +54,10 @@ __all__ = [
     "TokenBudget",
     "VerificationGate",
     "VerificationReport",
+    # Interactive UI & Diff Gates
+    "DiffViewer",
+    "PlanRenderer",
+    "ApprovalGate",
     # Types & Telemetry
     "ToolCall",
     "ToolResult",

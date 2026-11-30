@@ -10,6 +10,7 @@ from pathlib import Path
 from .engine import ToolEngine
 from .verifier import VerificationGate
 from .session import SessionManager
+from .interactive import ApprovalGate, DiffViewer, PlanRenderer
 from . import __version__
 
 
@@ -62,6 +63,7 @@ def main() -> None:
     run_parser.add_argument("tool", type=str, help="Tool name to execute")
     run_parser.add_argument("args", type=str, nargs="?", default="{}", help="JSON dictionary of tool arguments")
     run_parser.add_argument("--workspace", "-w", type=str, default=".", help="Workspace root directory")
+    run_parser.add_argument("--interactive", "-i", action="store_true", help="Enable interactive diff viewer and approval gates")
 
     # Verify command
     verify_parser = subparsers.add_parser("verify", help="Run verification check on a file")
@@ -81,7 +83,8 @@ def main() -> None:
             print(f"[FAIL] {err}", file=sys.stderr)
             sys.exit(1)
     elif args.subcommand == "run":
-        engine = ToolEngine(workspace_roots=[args.workspace])
+        gate = ApprovalGate(interactive=True) if args.interactive else None
+        engine = ToolEngine(workspace_roots=[args.workspace], approval_gate=gate)
         try:
             parsed_args = json.loads(args.args)
         except json.JSONDecodeError as e:

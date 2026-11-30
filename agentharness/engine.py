@@ -50,11 +50,13 @@ class ToolEngine:
         default_cwd: Optional[str] = None,
         enable_loop_governor: bool = False,
         enable_grounding: bool = False,
+        approval_gate: Optional[Any] = None,
     ):
         roots = workspace_roots or [Path.cwd()]
         self.fs = SafeFilesystem(workspace_roots=roots)
         self.proc = SubprocessManager(default_cwd=default_cwd)
         self.metrics = ExecutionMetrics()
+        self.approval_gate = approval_gate
         
         self._custom_tools: Dict[str, Callable[..., Any]] = {}
         self._tool_descriptions: Dict[str, str] = {}
@@ -256,6 +258,24 @@ class ToolEngine:
         replacement: str,
         require_unique: bool = True,
     ) -> str:
+        if self.approval_gate:
+            try:
+                span = self.fs.read_file(path)
+                old_content = span.content
+                new_content = old_content.replace(target, replacement, 1)
+                approved = self.approval_gate.request_file_edit(
+                    file_path=path,
+                    old_content=old_content,
+                    new_content=new_content,
+                    reason="Surgical string edit",
+                )
+                if not approved:
+                    raise HarnessError(f"Edit on '{path}' rejected by user.")
+            except HarnessError:
+                raise
+            except Exception:
+                pass
+
         count = self.fs.edit_file(
             path,
             target=target,
@@ -271,6 +291,23 @@ class ToolEngine:
         overwrite: bool = False,
         append: bool = False,
     ) -> str:
+        if self.approval_gate:
+            try:
+                p = Path(path)
+                old_content = self.fs.read_file(path).content if p.exists() else ""
+                approved = self.approval_gate.request_file_edit(
+                    file_path=path,
+                    old_content=old_content,
+                    new_content=content,
+                    reason="Write file content",
+                )
+                if not approved:
+                    raise HarnessError(f"Write on '{path}' rejected by user.")
+            except HarnessError:
+                raise
+            except Exception:
+                pass
+
         bytes_written = self.fs.write_file(
             path,
             content=content,
@@ -299,6 +336,17 @@ class ToolEngine:
         max_lines: int = 400,
         max_bytes: int = 65536,
     ) -> ToolResult:
+        if self.approval_gate:
+            approved = self.approval_gate.request_command(command=command, cwd=cwd)
+            if not approved:
+                return ToolResult(
+                    call_id="cmd_rejected",
+                    tool_name="run_command",
+                    success=False,
+                    output="",
+                    error=f"Command '{command}' rejected by user.",
+                )
+
         return self.proc.run_command(
             command=command,
             cwd=cwd,
