@@ -8,10 +8,12 @@ import time
 from pathlib import Path
 
 from .engine import ToolEngine
+from .verifier import VerificationGate
+from .session import SessionManager
 from . import __version__
 
 
-def benchmark_suite(iterations: int = 1000) -> None:
+def benchmark_suite(iterations: int = 500) -> None:
     """Run an empirical latency benchmark on core filesystem and execution paths."""
     print(f"=== Running agentharness Empirical Latency Benchmark ({iterations} iterations) ===")
     import tempfile
@@ -53,18 +55,31 @@ def main() -> None:
 
     # Benchmark command
     bench_parser = subparsers.add_parser("benchmark", help="Run harness latency benchmark")
-    bench_parser.add_argument("--iterations", "-n", type=int, default=1000, help="Number of benchmark iterations")
+    bench_parser.add_argument("--iterations", "-n", type=int, default=500, help="Number of benchmark iterations")
 
-    # Run command
+    # Run tool command
     run_parser = subparsers.add_parser("run", help="Execute a single tool call directly")
     run_parser.add_argument("tool", type=str, help="Tool name to execute")
     run_parser.add_argument("args", type=str, nargs="?", default="{}", help="JSON dictionary of tool arguments")
     run_parser.add_argument("--workspace", "-w", type=str, default=".", help="Workspace root directory")
 
+    # Verify command
+    verify_parser = subparsers.add_parser("verify", help="Run verification check on a file")
+    verify_parser.add_argument("path", type=str, help="File path to verify")
+
     args = parser.parse_args()
 
     if args.subcommand == "benchmark":
         benchmark_suite(iterations=args.iterations)
+    elif args.subcommand == "verify":
+        gate = VerificationGate()
+        ok, err = gate.check_syntax(args.path)
+        if ok:
+            print(f"[PASS] Syntax verification passed for '{args.path}'")
+            sys.exit(0)
+        else:
+            print(f"[FAIL] {err}", file=sys.stderr)
+            sys.exit(1)
     elif args.subcommand == "run":
         engine = ToolEngine(workspace_roots=[args.workspace])
         try:

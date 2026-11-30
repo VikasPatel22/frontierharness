@@ -5,18 +5,50 @@
 [![License](https://img.shields.io/badge/license-MIT-purple.svg)](LICENSE)
 [![Dependencies](https://img.shields.io/badge/dependencies-zero-success.svg)](#)
 
-**agentharness** is an industry-grade, zero-dependency core tool execution and safety engine for autonomous AI agents. Designed to power frontier agent harnesses like Antigravity and Claude Code, it handles all filesystem boundaries, surgical file edits, process supervision, output sanitization, and safety governor hooks with sub-millisecond precision.
+**agentharness** is an industry-grade, zero-dependency core tool execution, safety, and cognitive orchestration engine for autonomous AI agents. Built to power frontier agent harnesses like Antigravity and Claude Code, it provides the low-level nervous system and guardrails: path-isolated filesystem manipulation, surgical diffing, process supervision, context compaction, a specialized subagent triad (`Explorer`, `Implementer`, `Verifier`), and automated self-healing loops.
+
+---
+
+## Architecture Overview
+
+```mermaid
+flowchart TD
+    User["User Goal / Task"] --> Session["SessionManager<br/>(JSONL Persistence & Token Compaction)"]
+    Session --> Orchestrator["AdaptiveOrchestrator<br/>(Role RBAC & Self-Healing Loop)"]
+    
+    subgraph Subagents ["Specialized Subagent Triad"]
+        Explorer["1. Explorer Subagent<br/>(Read-only search & index)"]
+        Implementer["2. Implementer Subagent<br/>(Surgical diffs & writes)"]
+        Verifier["3. Verifier Subagent<br/>(Syntax check & test gate)"]
+    end
+    
+    Orchestrator --> Explorer
+    Explorer --> Implementer
+    Implementer --> Verifier
+    
+    subgraph Engine ["agentharness Core Engine"]
+        FS["SafeFilesystem<br/>(Path Traversal Guard)"]
+        Proc["SubprocessManager<br/>(Timeouts & Background Tasks)"]
+        Loop["loopcircuit Hook<br/>(Anti-Thrash Circuit Breaker)"]
+    end
+    
+    Implementer --> FS
+    Verifier --> Proc
+    Proc --> Loop
+    Verifier -->|Verification Failed| Orchestrator
+    Verifier -->|Verification Passed| Done["Complete & Verified"]
+```
 
 ---
 
 ## Key Capabilities
 
-1. **Path Traversal Protection**: Enforces strict workspace root boundaries, preventing unauthorized path escapes and unauthorized system access.
-2. **Surgical Diff Engine**: Replaces exact character sequences rather than rewriting entire files, preventing hallucinated line drifts and syntax corruption.
-3. **Subprocess Supervision**: Enforces deterministic timeouts, ANSI escape stripping, and background task lifecycle management.
-4. **Context Window Protection**: Automatically bounds observation outputs (head + tail preservation) to prevent prompt blowout.
-5. **Zero External Dependencies**: Built entirely with the Python 3.10+ standard library.
-6. **Extensible Architecture**: Built-in optional hooks for `loopcircuit` (anti-thrashing governor) and `groundanchor` (factual verification).
+1. **Path Traversal Protection**: Enforces strict workspace root boundaries, preventing unauthorized path escapes and system tampering.
+2. **Surgical Diff Engine**: Replaces exact character sequences rather than rewriting entire files, eliminating hallucinated line drifts.
+3. **Subagent Triad & Security RBAC**: Specialized subagent roles with enforced tool permissions (`Explorer` read-only, `Implementer` modifying, `Verifier` test-only).
+4. **Self-Healing Verification Gate**: Automatically validates code syntax and executes automated test suites on modified files, injecting recovery steps if tests fail.
+5. **Session Persistence & Smart Compaction**: Incrementally records sessions to `.harness/sessions/<id>.jsonl` with automatic context compaction when approaching context limits.
+6. **Zero External Dependencies**: Built 100% on Python 3.10+ standard library. Optional hooks for `loopcircuit` and `groundanchor`.
 
 ---
 
@@ -35,54 +67,83 @@ pip install "agentharness[all]"
 
 ## Quickstart
 
+### 1. High-Level Adaptive Orchestrator with Subagents
+
+```python
+from agentharness import ToolEngine, SessionManager, AdaptiveOrchestrator
+
+# Initialize core engine and session persistence
+engine = ToolEngine(workspace_roots=["./workspace"])
+session = SessionManager(session_id="build_feature_01")
+orchestrator = AdaptiveOrchestrator(engine=engine, session=session)
+
+# 1. Define adaptive plan
+orchestrator.set_plan([
+    {"title": "Explore existing codebase", "role": "explorer"},
+    {"title": "Implement feature code", "role": "implementer"},
+    {"title": "Run automated verification", "role": "verifier"},
+])
+
+# 2. Explorer reads files safely (Explorer cannot modify files)
+explore_res = orchestrator.execute_as_role(
+    role="explorer",
+    tool_name="read_file",
+    args={"path": "./workspace/main.py"},
+)
+
+# 3. Implementer performs surgical exact edit
+edit_res = orchestrator.execute_as_role(
+    role="implementer",
+    tool_name="edit_file",
+    args={
+        "path": "./workspace/main.py",
+        "target": "return 100",
+        "replacement": "return 200",
+    },
+)
+
+# 4. Verifier gate checks syntax and runs test suite
+report = orchestrator.verify_and_heal(test_command="pytest ./workspace/tests")
+if not report.passed:
+    print("Verification failed! Self-healing step injected:", orchestrator.plan[-1].title)
+else:
+    print("Task verified and complete!")
+```
+
+### 2. Standalone Core Tool Engine
+
 ```python
 from agentharness import ToolEngine
 
-# Initialize engine bounded to your workspace
 engine = ToolEngine(workspace_roots=["./workspace"])
 
-# 1. Atomic write
+# Atomic write
 engine.execute("write_file", {
-    "path": "./workspace/main.py",
-    "content": "def calculate():\n    return 100\n",
+    "path": "./workspace/app.py",
+    "content": "def run():\n    return True\n",
     "overwrite": True,
 })
 
-# 2. Surgical exact-match edit
-engine.execute("edit_file", {
-    "path": "./workspace/main.py",
-    "target": "return 100",
-    "replacement": "return 200",
+# Supervised command execution
+cmd = engine.execute("run_command", {
+    "command": "python ./workspace/app.py",
+    "timeout_seconds": 15.0,
 })
-
-# 3. Bounded slice read
-result = engine.execute("read_file", {
-    "path": "./workspace/main.py",
-    "start_line": 1,
-    "end_line": 2,
-})
-print(result.output)
-
-# 4. Supervised command execution
-cmd_result = engine.execute("run_command", {
-    "command": "python ./workspace/main.py",
-    "timeout_seconds": 10.0,
-})
-print("Exit code:", cmd_result.metadata.get("exit_code"))
+print("Output:", cmd.output)
 ```
 
 ---
 
 ## Empirical Benchmarks
 
-Benchmarks measured on Windows 11 / Python 3.11 over 500 iterations:
+Measured on Windows 11 / Python 3.11 over 500 iterations:
 
 | Operation | Metric | Latency |
 | :--- | :--- | :--- |
 | `read_file` (windowed slice) | P50 | ~1.0 ms |
 | `write_file` (atomic commit) | P50 | ~2.1 ms |
 | `edit_file` (surgical diff) | P50 | ~10.1 ms |
-| Overhead / Dispatch | P50 | < 0.05 ms |
+| Dispatch & RBAC overhead | P50 | < 0.05 ms |
 
 Run benchmarks locally:
 ```bash
