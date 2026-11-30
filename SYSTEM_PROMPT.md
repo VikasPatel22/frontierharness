@@ -38,6 +38,8 @@ You have access to the following registered tools. Do not invent or hallucinate 
 ## 4. Machine Skills Registry
 # Available Agent Skills
 
+- **chaos-breaker**: >-
+  *Scripts*: chaos_fuzz.py
 - **frontend-design**: >-
 - **frontier-harness**: Operational protocol for AI agents to execute surgical diffs, orchestrate subagents, enforce path boundaries, run containerized tests, and manage time-travel checkpoints using frontierharness.
   *Scripts*: harness_ctl.py
