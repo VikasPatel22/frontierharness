@@ -1,6 +1,6 @@
 # frontierharness
 
-[![PyPI Version](https://img.shields.io/badge/pypi-v0.1.0-blue.svg)](https://pypi.org/project/frontierharness/)
+[![PyPI Version](https://img.shields.io/badge/pypi-v0.1.1-blue.svg)](https://pypi.org/project/frontierharness/)
 [![Python](https://img.shields.io/badge/python-3.10%2B-brightgreen.svg)](https://python.org)
 [![License](https://img.shields.io/badge/license-MIT-purple.svg)](LICENSE)
 [![Dependencies](https://img.shields.io/badge/dependencies-zero-success.svg)](#)
@@ -165,6 +165,36 @@ python -m frontierharness undo
 
 # Rewind to a specific checkpoint ID
 python -m frontierharness rewind cp_002_a1b2c3
+```
+
+### 5. Configurable Agent Skill System
+
+Manage modular operational skills across your machine. Developers can configure custom machine paths where skills are discovered and saved:
+
+```python
+from frontierharness import SkillManager, ToolEngine
+
+# 1. Initialize skill manager with a custom directory on your machine
+skills = SkillManager(custom_storage_path="D:/my-agent-skills")
+
+# Or reconfigure dynamically
+skills.set_skills_directory("C:/Users/dev/.gemini/config/skills")
+
+# 2. Automatically bind all skill scripts into ToolEngine as callable tools
+engine = ToolEngine(skill_manager=skills)
+
+# 3. Generate LLM system prompt addon listing active skills
+prompt_context = skills.get_system_prompt_addon()
+```
+
+Or manage skills directly via the CLI:
+
+```bash
+# List all discovered skills across default or custom paths
+python -m frontierharness skills list --path "D:/my-skills"
+
+# Install a new skill folder into machine storage
+python -m frontierharness skills install ./new-skill --target "D:/my-skills"
 ```
 
 ---

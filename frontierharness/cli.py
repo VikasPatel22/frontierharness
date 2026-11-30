@@ -11,6 +11,7 @@ from .engine import ToolEngine
 from .verifier import VerificationGate
 from .session import SessionManager
 from .checkpoint import CheckpointManager
+from .skills import SkillManager
 from .interactive import ApprovalGate, DiffViewer, PlanRenderer
 from . import __version__
 
@@ -79,6 +80,17 @@ def main() -> None:
     rewind_parser.add_argument("checkpoint_id", type=str, help="Checkpoint ID to rewind to")
     rewind_parser.add_argument("--workspace", "-w", type=str, default=".", help="Workspace root directory")
 
+    # Skills command
+    skills_parser = subparsers.add_parser("skills", help="Manage and inspect agent skills")
+    skills_sub = skills_parser.add_subparsers(dest="skills_action", help="Skills action")
+
+    list_p = skills_sub.add_parser("list", help="List discovered skills")
+    list_p.add_argument("--path", "-p", type=str, default=None, help="Custom skills directory path to inspect")
+
+    inst_p = skills_sub.add_parser("install", help="Install a skill directory to machine storage")
+    inst_p.add_argument("source", type=str, help="Source directory containing SKILL.md")
+    inst_p.add_argument("--target", "-t", type=str, default=None, help="Target storage directory (defaults to configured skills path)")
+
     args = parser.parse_args()
 
     if args.subcommand == "benchmark":
@@ -130,6 +142,27 @@ def main() -> None:
         else:
             print(f"[FAIL] {report.get('error')}", file=sys.stderr)
             sys.exit(1)
+    elif args.subcommand == "skills":
+        sm = SkillManager(custom_storage_path=getattr(args, "path", None))
+        if getattr(args, "skills_action", None) == "install":
+            try:
+                installed = sm.install_skill(args.source, target_dir=getattr(args, "target", None))
+                print(f"[OK] Successfully installed skill '{installed.name}' to {installed.path}")
+                sys.exit(0)
+            except Exception as e:
+                print(f"[FAIL] Error installing skill: {e}", file=sys.stderr)
+                sys.exit(1)
+        else:
+            skills = sm.list_skills()
+            print(f"Configured Skills Storage: {sm.custom_storage_path}")
+            print(f"Total Skills Discovered:   {len(skills)}\n")
+            for s in skills:
+                print(f"• {s['name']}: {s['description']}")
+                print(f"  Path: {s['path']}")
+                if s["scripts"]:
+                    print(f"  Scripts: {', '.join(s['scripts'])}")
+                print()
+            sys.exit(0)
     else:
         parser.print_help()
 

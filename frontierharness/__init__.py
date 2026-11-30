@@ -10,6 +10,7 @@ from .process import SubprocessManager, DockerSandbox
 from .session import SessionManager, SessionEvent, TokenBudget
 from .verifier import VerificationGate, VerificationReport
 from .checkpoint import Checkpoint, CheckpointManager
+from .skills import Skill, SkillManager
 from .orchestrator import AdaptiveOrchestrator, SubagentRole, PlanStep, ROLES
 from .interactive import DiffViewer, PlanRenderer, ApprovalGate
 from .types import (
@@ -35,8 +36,8 @@ from .exceptions import (
     CommandTimeoutError,
 )
 
-__version__ = "0.1.0"
-__author__ = "AgentHarness Core Team"
+__version__ = "0.1.1"
+__author__ = "FrontierHarness Core Team"
 __license__ = "MIT"
 
 __all__ = [
@@ -55,6 +56,8 @@ __all__ = [
     "TokenBudget",
     "Checkpoint",
     "CheckpointManager",
+    "Skill",
+    "SkillManager",
     "VerificationGate",
     "VerificationReport",
     # Interactive UI & Diff Gates

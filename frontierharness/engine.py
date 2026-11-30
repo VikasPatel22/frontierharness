@@ -52,6 +52,7 @@ class ToolEngine:
         enable_grounding: bool = False,
         approval_gate: Optional[Any] = None,
         checkpoint_manager: Optional[Any] = None,
+        skill_manager: Optional[Any] = None,
     ):
         roots = workspace_roots or [Path.cwd()]
         self.fs = SafeFilesystem(workspace_roots=roots)
@@ -59,6 +60,7 @@ class ToolEngine:
         self.metrics = ExecutionMetrics()
         self.approval_gate = approval_gate
         self.checkpoint_manager = checkpoint_manager
+        self.skill_manager = skill_manager
         
         self._custom_tools: Dict[str, Callable[..., Any]] = {}
         self._tool_descriptions: Dict[str, str] = {}
@@ -76,6 +78,13 @@ class ToolEngine:
 
         # Register standard built-in tools
         self._register_builtins()
+
+        # Register skill scripts if skill manager provided
+        if self.skill_manager:
+            try:
+                self.skill_manager.register_tools_to_engine(self)
+            except Exception:
+                pass
 
     def _register_builtins(self) -> None:
         self.register_tool(
@@ -147,6 +156,10 @@ class ToolEngine:
     def get_registered_tools(self) -> Dict[str, str]:
         """Return dict of all registered tool names and descriptions."""
         return dict(self._tool_descriptions)
+
+    def list_tools(self) -> List[str]:
+        """Return list of all registered tool names."""
+        return list(self._custom_tools.keys())
 
     def execute(self, tool_name: str, args: Optional[Dict[str, Any]] = None, call_id: Optional[str] = None) -> ToolResult:
         """
